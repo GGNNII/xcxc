@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通知中心 - 水票管理系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">水票管理系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="notifications.html" id="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger" id="notification-count">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="user-dropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span id="user-name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="profile.html">个人信息</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logout-btn">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-md-3 sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="dashboard.html">
+                        <i class="fas fa-home"></i> 仪表盘
+                    </a>
+                    <a class="nav-link" href="purchase.html">
+                        <i class="fas fa-shopping-cart"></i> 购买水票
+                    </a>
+                    <a class="nav-link" href="transactions.html">
+                        <i class="fas fa-exchange-alt"></i> 交易记录
+                    </a>
+                    <a class="nav-link" href="balance.html">
+                        <i class="fas fa-wallet"></i> 余额管理
+                    </a>
+                    <a class="nav-link active" href="notifications.html">
+                        <i class="fas fa-bell"></i> 通知中心
+                    </a>
+                    <a class="nav-link" href="settings.html">
+                        <i class="fas fa-cog"></i> 设置
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- 主内容区域 -->
+            <div class="col-md-9 main-content">
+                <div class="fade-in">
+                    <h1 class="mb-4">通知中心</h1>
+                    
+                    <!-- 通知操作栏 -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-danger" id="unread-badge">0</span> 条未读通知
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-secondary" id="mark-all-read-btn">全部标记为已读</button>
+                                    <button class="btn btn-sm btn-outline-secondary" id="delete-all-btn">清空通知</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 通知筛选 -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-sm btn-primary notification-filter" data-filter="all">全部</button>
+                                <button class="btn btn-sm btn-outline-secondary notification-filter" data-filter="unread">未读</button>
+                                <button class="btn btn-sm btn-outline-secondary notification-filter" data-filter="success">成功</button>
+                                <button class="btn btn-sm btn-outline-secondary notification-filter" data-filter="warning">警告</button>
+                                <button class="btn btn-sm btn-outline-secondary notification-filter" data-filter="error">错误</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 通知列表 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>通知列表</h5>
+                        </div>
+                        <div class="card-body" id="notifications-container">
+                            <div id="notifications-list">
+                                <!-- 通知项将通过JavaScript动态填充 -->
+                                <div class="text-center text-muted py-5">暂无通知</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知详情模态框 -->
+    <div class="modal fade" id="notification-detail-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-title">通知详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modal-content">
+                    <!-- 通知详情将通过JavaScript动态填充 -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息提示框 -->
+    <div id="message-box" class="message-box" style="display: none;"></div>
+    
+    <!-- 引入Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 引入工具函数 -->
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        // 获取正确的根路径 - 适配本地文件系统和Web服务器环境
+        function getCorrectRootPath() {
+            // 检查是否是本地文件系统环境
+            if (window.location.protocol === 'file:') {
+                // 本地文件系统环境，返回相对路径的父目录
+                return '..';
+            }
+            
+            // 尝试使用工具函数
+            if (typeof getRepoBasePath === 'function') {
+                return getRepoBasePath();
+            }
+            
+            // 备选方案：根据当前URL推断
+            const pathname = window.location.pathname;
+            if (pathname.includes('/student/')) {
+                // 如果在student目录下，返回上层目录
+                return pathname.substring(0, pathname.lastIndexOf('/student/'));
+            }
+            
+            // 默认返回
+            return '/水票计划书';
+        }
+        
+        // 加载通知列表
+        function loadNotifications(filter = 'all') {
+            try {
+                const currentUser = getCurrentUser();
+                let notifications = getUserNotifications(currentUser.role);
+                
+                // 按日期降序排序
+                notifications.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                // 应用筛选
+                let filteredNotifications = notifications;
+                if (filter === 'unread') {
+                    filteredNotifications = notifications.filter(n => !n.isRead);
+                } else if (filter !== 'all') {
+                    filteredNotifications = notifications.filter(n => n.type === filter);
+                }
+                
+                // 渲染通知列表
+                renderNotificationsList(filteredNotifications);
+                
+                // 更新未读计数
+                updateUnreadCount(notifications);
+                
+            } catch (error) {
+                console.error('加载通知列表出错:', error);
+                showMessage('加载通知失败，请重试', 'error');
+            }
+        }
+        
+        // 渲染通知列表
+        function renderNotificationsList(notifications) {
+            const notificationsList = document.getElementById('notifications-list');
+            
+            if (notifications.length === 0) {
+                notificationsList.innerHTML = '<div class="text-center text-muted py-5">暂无通知</div>';
+                return;
+            }
+            
+            notificationsList.innerHTML = '';
+            
+            notifications.forEach(notification => {
+                const notificationItem = document.createElement('div');
+                notificationItem.className = `notification-item ${notification.isRead ? '' : 'unread'} mb-3 p-3 rounded border`;
+                notificationItem.setAttribute('data-id', notification.id);
+                
+                // 根据通知类型设置图标和颜色
+                let iconClass, bgColor;
+                switch (notification.type) {
+                    case 'success':
+                        iconClass = 'fa-check-circle';
+                        bgColor = 'bg-success';
+                        break;
+                    case 'warning':
+                        iconClass = 'fa-exclamation-circle';
+                        bgColor = 'bg-warning';
+                        break;
+                    case 'error':
+                        iconClass = 'fa-times-circle';
+                        bgColor = 'bg-danger';
+                        break;
+                    default:
+                        iconClass = 'fa-info-circle';
+                        bgColor = 'bg-info';
+                }
+                
+                notificationItem.innerHTML = `
+                    <div class="d-flex">
+                        <div class="notification-icon ${bgColor} text-white rounded-full p-2 mr-3 flex-shrink-0">
+                            <i class="fas ${iconClass}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="notification-title">${notification.title}</h6>
+                                ${!notification.isRead ? '<span class="unread-dot"></span>' : ''}
+                            </div>
+                            <p class="notification-content mb-2">${truncateText(notification.content, 100)}</p>
+                            <div class="d-flex justify-content-between">
+                                <span class="notification-time text-muted">${formatRelativeTime(notification.date)}</span>
+                                <div class="btn-group btn-group-sm">
+                                    ${!notification.isRead ? `<button class="btn btn-outline-secondary mark-read" data-id="${notification.id}">标记已读</button>` : ''}
+                                    <button class="btn btn-outline-secondary view-detail" data-id="${notification.id}">查看详情</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                notificationsList.appendChild(notificationItem);
+            });
+            
+            // 添加事件监听
+            addNotificationEventListeners();
+        }
+        
+        // 添加通知事件监听
+        function addNotificationEventListeners() {
+            // 标记已读按钮
+            document.querySelectorAll('.mark-read').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const notificationId = this.getAttribute('data-id');
+                    markNotificationAsRead(notificationId);
+                });
+            });
+            
+            // 查看详情按钮
+            document.querySelectorAll('.view-detail').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const notificationId = this.getAttribute('data-id');
+                    showNotificationDetail(notificationId);
+                });
+            });
+            
+            // 点击通知项查看详情
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const notificationId = this.getAttribute('data-id');
+                    showNotificationDetail(notificationId);
+                });
+            });
+        }
+        
+        // 标记通知为已读
+        function markNotificationAsRead(notificationId) {
+            try {
+                const currentUser = getCurrentUser();
+                let notifications = getUserNotifications(currentUser.role);
+                
+                const notification = notifications.find(n => n.id === notificationId);
+                if (notification) {
+                    notification.isRead = true;
+                // 获取所有通知，更新当前用户的通知
+                    const allNotifications = JSON.parse(safeLocalStorageGetItem('notifications') || '[]');
+                    // 过滤掉当前用户的通知，然后添加更新后的通知
+                    const otherNotifications = allNotifications.filter(n => n.targetRole !== currentUser.role && n.targetRole !== 'all');
+                    const updatedNotifications = [...otherNotifications, ...notifications];
+                    safeLocalStorageSetItem('notifications', JSON.stringify(updatedNotifications));
+                    
+                    // 更新UI
+                    const notificationItem = document.querySelector(`.notification-item[data-id="${notificationId}"]`);
+                    if (notificationItem) {
+                        notificationItem.classList.remove('unread');
+                        notificationItem.querySelector('.unread-dot')?.remove();
+                        notificationItem.querySelector('.mark-read')?.remove();
+                    }
+                    
+                    // 更新未读计数
+                    updateUnreadCount(notifications);
+                    loadUnreadNotificationCount();
+                }
+                
+            } catch (error) {
+                console.error('标记通知为已读出错:', error);
+            }
+        }
+        
+        // 显示通知详情
+        function showNotificationDetail(notificationId) {
+            try {
+                const currentUser = getCurrentUser();
+                let notifications = getUserNotifications(currentUser.role);
+                
+                const notification = notifications.find(n => n.id === notificationId);
+                if (!notification) return;
+                
+                // 标记为已读
+                if (!notification.isRead) {
+                    markNotificationAsRead(notificationId);
+                }
+                
+                // 设置模态框内容
+                document.getElementById('modal-title').textContent = notification.title;
+                document.getElementById('modal-content').innerHTML = `
+                    <p>${notification.content}</p>
+                    <div class="mt-3 text-muted text-right">
+                        <small>发送时间：${notification.date}</small>
+                    </div>
+                `;
+                
+                // 显示模态框
+                const modal = new bootstrap.Modal(document.getElementById('notification-detail-modal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('显示通知详情出错:', error);
+            }
+        }
+        
+        // 标记所有通知为已读
+        function markAllAsRead() {
+            try {
+                const currentUser = getCurrentUser();
+                let notifications = getUserNotifications(currentUser.role);
+                
+                notifications.forEach(notification => {
+                    notification.isRead = true;
+                });
+                
+                // 获取所有通知，更新当前用户的通知
+                const allNotifications = JSON.parse(safeLocalStorageGetItem('notifications') || '[]');
+                // 过滤掉当前用户的通知，然后添加更新后的通知
+                const otherNotifications = allNotifications.filter(n => n.targetRole !== currentUser.role && n.targetRole !== 'all');
+                const updatedNotifications = [...otherNotifications, ...notifications];
+                safeLocalStorageSetItem('notifications', JSON.stringify(updatedNotifications));
+                
+                // 更新UI
+                loadNotifications();
+                showMessage('已将所有通知标记为已读', 'success');
+                
+            } catch (error) {
+                console.error('标记所有通知为已读出错:', error);
+                showMessage('操作失败，请重试', 'error');
+            }
+        }
+        
+        // 清空所有通知
+        function deleteAllNotifications() {
+            try {
+                if (!confirm('确定要清空所有通知吗？此操作不可恢复。')) {
+                    return;
+                }
+                
+                const currentUser = getCurrentUser();
+                // 获取所有通知，只保留其他用户的通知
+                const allNotifications = JSON.parse(safeLocalStorageGetItem('notifications') || '[]');
+                const filteredNotifications = allNotifications.filter(n => n.targetRole !== currentUser.role && n.targetRole !== 'all');
+                safeLocalStorageSetItem('notifications', JSON.stringify(filteredNotifications));
+                
+                // 更新UI
+                loadNotifications();
+                showMessage('已清空所有通知', 'success');
+                
+            } catch (error) {
+                console.error('清空通知出错:', error);
+                showMessage('操作失败，请重试', 'error');
+            }
+        }
+        
+        // 更新未读计数
+        function updateUnreadCount(notifications) {
+            const unreadCount = notifications.filter(n => !n.isRead).length;
+            document.getElementById('unread-badge').textContent = unreadCount;
+        }
+        
+        // 加载未读通知数量
+        function loadUnreadNotificationCount() {
+            try {
+                const currentUser = getCurrentUser();
+                if (currentUser) {
+                    const notifications = getUserNotifications(currentUser.role);
+                    const unreadCount = notifications.filter(n => !n.isRead).length;
+                    const badge = document.getElementById('notification-count');
+                    
+                    if (unreadCount > 0) {
+                        badge.textContent = unreadCount;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('加载通知数量出错:', error);
+            }
+        }
+        
+        // 截断文本
+        function truncateText(text, maxLength) {
+            if (text.length <= maxLength) return text;
+            return text.substring(0, maxLength) + '...';
+        }
+        
+        // 格式化相对时间
+        function formatRelativeTime(dateString) {
+            const now = new Date();
+            const date = new Date(dateString);
+            const diffMs = now - date;
+            const diffSecs = Math.floor(diffMs / 1000);
+            const diffMins = Math.floor(diffSecs / 60);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            if (diffSecs < 60) return '刚刚';
+            if (diffMins < 60) return `${diffMins}分钟前`;
+            if (diffHours < 24) return `${diffHours}小时前`;
+            if (diffDays < 7) return `${diffDays}天前`;
+            return dateString;
+        }
+        
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = message;
+            messageBox.className = 'message-box';
+            
+            // 根据消息类型添加样式
+            if (type === 'success') {
+                messageBox.classList.add('message-success');
+            } else if (type === 'error') {
+                messageBox.classList.add('message-error');
+            } else {
+                messageBox.classList.add('message-info');
+            }
+            
+            messageBox.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            const rootPath = getCorrectRootPath();
+            
+            // 检查登录状态
+            try {
+                if (!isLoggedIn()) {
+                    console.log('未登录，重定向到登录页');
+                    // 根据环境使用正确的路径
+                    if (window.location.protocol === 'file:') {
+                        window.location.href = '../index.html';
+                    } else {
+                        window.location.href = `${rootPath}/index.html`;
+                    }
+                    return;
+                }
+                
+                const currentUser = getCurrentUser();
+                // 验证用户角色
+                if (!currentUser || currentUser.role !== 'student') {
+                    console.log('用户角色不正确或获取失败');
+                    logout();
+                    return;
+                }
+                
+                // 更新用户信息
+                document.getElementById('user-name').textContent = currentUser.name || '未知用户';
+                
+                // 加载通知列表
+                loadNotifications();
+                
+                // 退出登录事件
+                document.getElementById('logout-btn').addEventListener('click', function() {
+                    logout();
+                });
+                
+                // 筛选按钮事件
+                document.querySelectorAll('.notification-filter').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const filter = this.getAttribute('data-filter');
+                        
+                        // 更新按钮样式
+                        document.querySelectorAll('.notification-filter').forEach(btn => {
+                            btn.classList.remove('btn-primary');
+                            btn.classList.add('btn-outline-secondary');
+                        });
+                        this.classList.remove('btn-outline-secondary');
+                        this.classList.add('btn-primary');
+                        
+                        // 应用筛选
+                        loadNotifications(filter);
+                    });
+                });
+                
+                // 标记全部已读按钮事件
+                document.getElementById('mark-all-read-btn').addEventListener('click', markAllAsRead);
+                
+                // 清空通知按钮事件
+                document.getElementById('delete-all-btn').addEventListener('click', deleteAllNotifications);
+                
+                // 加载通知数量
+                loadUnreadNotificationCount();
+                
+                // 添加调试信息
+                console.log('当前环境:', window.location.protocol === 'file:' ? '本地文件系统' : 'Web服务器');
+                console.log('推断的根路径:', rootPath);
+                
+            } catch (error) {
+                console.error('检查登录状态时出错:', error);
+                // 出错时重定向到登录页
+                if (window.location.protocol === 'file:') {
+                    window.location.href = '../index.html';
+                } else {
+                    window.location.href = `${rootPath}/index.html`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
